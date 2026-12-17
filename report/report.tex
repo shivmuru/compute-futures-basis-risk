@@ -10,11 +10,12 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage{tabularx}
+\usepackage[round]{natbib}
 \usepackage[hidelinks]{hyperref}
 \captionsetup{font=small,labelfont=bf,labelsep=period}
 \setlist{nosep,leftmargin=1.3em}
 \setlength{\parskip}{3pt}
-\graphicspath{{../results/figures/}}
+\graphicspath{{../results/figures/}{figures/}}
 
 \title{\textbf{Can GPU Rental Price Risk Be Hedged?}\\[2pt]
 \large An Empirical Test of the Case for Compute Futures}
@@ -28,10 +29,46 @@
 \noindent Exchanges are preparing futures contracts on the hourly rental price of GPUs. A new contract is worth having only if (H1) firms cannot already hedge GPU price risk with traded assets, and (H2) the index the contract settles on tracks the prices firms actually pay. I test both conditions with 12 daily GPU rental price indices from four providers (Silicon Data, SemiAnalysis, Ornn and Compute Desk) and 11 equity and control series, all from Bloomberg, through 30 November 2026. Using weekly log changes and minimum-variance hedge regressions, I find that AI-related stocks explain almost none of the weekly movement in GPU rental prices: the median $R^2$ across 132 index--stock regressions is 0.8\%, the maximum is 8.9\%, and a four-stock basket is worse than no hedge out of sample for 9 of 12 indices. H1 holds. I also find that the indices co-move only weakly with one another. A contract on the Silicon Data H100 index would remove 1--3\% of the weekly price risk of a firm whose costs follow another provider's H100 index, and about 0--1\% out of sample. B200 indices agree more, but the best pair still removes only 21\% in sample. Rolling hedge ratios swing widely and change sign. H2 also holds. Compute futures would fill a real hedging gap, but their usefulness depends heavily on the choice of settlement index.
 \end{abstract}
 
-\section{Motivation}
-Exchanges are now building futures markets on the rental price of GPUs. CME Group has proposed H100 and B200 rental index futures settled against Silicon Data benchmarks, ICE has specified an H100 future on the Ornn Compute Price Index (OCPI), and an H100 perpetual future has traded on the Helix exchange since August 2025. Firms that rent GPUs (AI labs, start-ups, enterprises) and firms that own them (neoclouds, data-centre operators) both carry exposure to this price.
+\section{Introduction}
+Renting a GPU by the hour has become one of the largest input costs for firms that train and run AI models. The price of that input has also been volatile. In the data used here, SemiAnalysis's H100 rental index fell from about \$8.70 per GPU-hour in October 2023 to about \$3.40 by November 2026, and Silicon Data's H100 index fell from \$3.32 in September 2024 to \$1.86 in February 2025 before recovering to about \$3.00. Weekly changes in the H100 indices have annualised volatility of 23--53\%, comparable to that of a large technology stock. Firms that rent GPUs (AI labs, start-ups, enterprises) are exposed to rising prices, while firms that own and rent them out (neoclouds and data-centre operators financing GPU purchases with debt) are exposed to falling prices.
 
-A new futures contract creates value only under two conditions. First, the risk must not already be hedgeable with instruments that exist; if GPU rental prices moved one-for-one with Nvidia stock, a firm could simply trade Nvidia. Second, the contract's settlement index must track the prices hedgers actually pay. If two credible benchmarks for the same GPU disagree, a firm whose costs follow one benchmark is left with \emph{basis risk} when it hedges with a contract on the other. This project tests both conditions empirically.
+Futures markets are the standard tool for managing this kind of input-price risk, and exchanges are now building them for compute. A new futures contract creates value only under two conditions. First, the risk must not already be hedgeable with instruments that exist: if GPU rental prices moved one-for-one with Nvidia stock, a firm could simply trade Nvidia. Second, the contract's settlement index must track the prices hedgers actually pay. If two credible benchmarks for the same GPU disagree, a firm whose costs follow one benchmark is left with \emph{basis risk} when it hedges with a contract on the other. This project tests both conditions using 12 GPU rental indices from four providers, and asks whether compute futures can deliver a hedge that is both new and reliable.
+
+\section{Background}\label{sec:background}
+
+\subsection{The GPU rental market}
+GPU capacity is sold in three main ways. \emph{Hyperscalers} (Amazon Web Services, Microsoft Azure, Google Cloud, Oracle) publish list rates and sell reserved capacity, usually bundled with their wider cloud services. \emph{Neoclouds} such as CoreWeave, Nebius and Lambda specialise in GPU capacity and compete on price. \emph{Marketplaces} match independent owners of GPUs with renters at prices closer to a spot market. Capacity is sold either \emph{on demand}, billed by the hour with no commitment, or as \emph{reserved} capacity, committed for months or years at a lower rate. Prices also vary with the GPU model (A100, H100, H200, B200), the number of GPUs per node, the networking between them, the region and the provider's reliability.
+
+Because of this fragmentation there is no single observable ``price of an H100-hour''. Several firms now publish indices that try to summarise it, and they make different choices (Section~\ref{sec:data}): which providers to include, whether to use list prices, listings or executed trades, how to weight them, how to normalise for configuration, and how often to publish. These choices are the economic reason to expect the indices to disagree.
+
+The market also has features that make it unusual as an underlying for futures. The asset cannot be stored: an unused GPU-hour is gone, so the usual cost-of-carry link between spot and futures prices does not hold, much as in electricity. Supply arrives in large discrete steps as new data centres and new GPU generations come online, and each new generation lowers the value of the previous one. And most trades are bilateral and private, so any index is built on a partial and possibly unrepresentative sample of transactions.
+
+\subsection{Compute futures}
+Three venues have announced or listed derivatives on GPU rental prices.
+\begin{itemize}
+\item \textbf{CME Group / NYMEX.} In August 2026 CME announced Silicon Data H100 and B200 Rental Index futures, monthly cash-settled contracts each covering one month's rent of one GPU, settled on the arithmetic average of the daily Silicon Data on-demand index over the contract month \citep{cme2026}. Launch was scheduled for 5 October 2026, but the CFTC extended its review of the contracts, which it described as raising novel or complex issues. The listing date is now to be determined, and the review was extended again to January 2027.
+\item \textbf{ICE Futures U.S.} ICE has specified monthly, cash-settled H100 and B200 futures on the Ornn Compute Price Index (OCPI), with final settlement on the average of daily index values over the contract month \citep{ice2026}. ICE began publishing OCPI data and hypothetical settlement prices on 5 October 2026; the launch date is pending the CFTC's review.
+\item \textbf{Helix (Injective).} An H100 perpetual future has traded on the Helix decentralised exchange since August 2025, tracking an H100 rental index from Squaretower \citep{helix2025}. It is the only one of the three that has actually traded during the sample period.
+\end{itemize}
+Because the two regulated contracts settle on \emph{different} indices, the question of how closely those indices agree is not academic: it decides how well each contract would hedge a given firm, and whether the two contracts are close substitutes.
+
+\subsection{Hedging, hedge effectiveness and basis risk}
+A firm with a cost exposure $\Delta P^A$ that sells $h$ units of an instrument whose price changes by $\Delta P^B$ has a hedged position $\Delta P^A - h\,\Delta P^B$. Minimising its variance gives the minimum-variance hedge ratio
+\begin{equation}
+h^* = \frac{\mathrm{Cov}(\Delta P^A, \Delta P^B)}{\mathrm{Var}(\Delta P^B)},
+\end{equation}
+which is the OLS slope from regressing $\Delta P^A$ on $\Delta P^B$ \citep{johnson1960,stein1961}. At $h^*$ the share of variance removed is $\rho^2_{AB}$, the regression $R^2$; \citet{ederington1979} proposed this as the standard measure of \emph{hedge effectiveness}, and it is the measure used throughout this report. The implication is stark: a correlation of 0.5 removes only 25\% of the risk, and a correlation of 0.9 is needed to remove about 80\%.
+
+\emph{Basis risk} is the risk that remains because the hedging instrument and the exposure are not the same thing. It is largest in a \emph{cross hedge}, where the instrument is on a related but different asset \citep{anderson1981}: jet fuel hedged with heating-oil futures, or a regional power price hedged with a hub price. A firm whose GPU bill follows one provider's index and that hedges with a contract on another provider's index is in exactly this position. Section~\ref{sec:h2} measures that basis risk directly; Section~\ref{sec:h1} measures the cross hedge that is already available, using equities.
+
+\subsection{Related literature}
+\paragraph{Which futures contracts succeed.} A long literature finds that new futures contracts succeed mainly when they offer hedgers something existing markets do not. \citet{working1953} argued that futures trading depends primarily on hedging demand. \citet{black1986} and \citet{brorsen2001} find that a contract is more likely to survive when the underlying price is volatile, the market for it is large, and no close substitute already exists, so that the cross-hedging risk of the alternatives is high. \citet{silber1981} documents that most new contracts fail. These studies motivate H1: if equities already hedged GPU prices, compute futures would struggle.
+
+\paragraph{Index-settled contracts and benchmark quality.} \citet{shiller1993} argued for futures on broad economic indices such as house prices, and CME listed Case--Shiller house-price futures in 2006. They attracted little trading, partly because a national or city index hedges a particular homeowner's price only loosely. This is the same basis-risk problem H2 examines. The \citet{iosco2013} \emph{Principles for Financial Benchmarks} set out what a reliable settlement index needs: a methodology grounded in observable transactions, sufficient data, and transparency about methodology and changes.
+
+\paragraph{Smoothed and stale prices.} Appraisal-based real-estate indices are known to be smoothed, which lowers their measured volatility and their correlation with other assets \citep{geltner1991}. Infrequently updated prices bias contemporaneous betas toward zero; \citet{dimson1979} corrects this by adding lagged and leading returns to the regression. Both points apply to GPU rental indices, which are often unchanged from one day to the next, and motivate the weekly sampling and the lead/lag regressions used here. Standard errors follow \citet{newey1987} to allow for the autocorrelation that smoothing induces.
+
+\paragraph{Contribution.} To my knowledge this is the first study to compare the competing GPU rental benchmarks against each other and against equities as hedges. It uses 12 indices from four providers, covering both indices that the regulated exchanges plan to settle on.
 
 \section{Hypotheses}
 \begin{description}[leftmargin=1.5em,style=nextline]
@@ -95,7 +132,7 @@ For each GPU index and each stock I estimate
 \begin{equation}
 \Delta \ln P^{GPU}_t = \alpha + \beta\, r_t + \varepsilon_t, \label{eq:h1}
 \end{equation}
-by OLS on weekly data. With one regressor, $\beta$ is the minimum-variance hedge ratio and $R^2$ is the hedge effectiveness, $1-\mathrm{Var}(\text{hedged})/\mathrm{Var}(\text{unhedged})$. Because rental indices update slowly, a second version adds the previous week's return, $r_{t-1}$. Standard errors are Newey--West with four lags, which corrects $t$-statistics for the autocorrelation that smoothing induces but leaves $\beta$ and $R^2$ unchanged. This gives $12 \times 11 = 132$ single-stock regressions.
+by OLS on weekly data. With one regressor, $\beta$ is the minimum-variance hedge ratio and $R^2$ is the hedge effectiveness, $1-\mathrm{Var}(\text{hedged})/\mathrm{Var}(\text{unhedged})$. Because rental indices update slowly, a second version adds the previous week's return, $r_{t-1}$. Standard errors are Newey--West with four lags \citep{newey1987}, which corrects $t$-statistics for the autocorrelation that smoothing induces but leaves $\beta$ and $R^2$ unchanged. This gives $12 \times 11 = 132$ single-stock regressions.
 
 A joint version regresses each index on the four proposal stocks and their one-week lags,
 $\Delta \ln P^{GPU}_t = \alpha + \sum_i \beta_i r_{i,t} + \sum_i \gamma_i r_{i,t-1} + \varepsilon_t$, and reports adjusted $R^2$ and the $F$-test that all slopes are zero. Because CRWV begins only in March 2025, a three-stock basket without CRWV is also run on the longer sample.
@@ -109,7 +146,7 @@ For each pair of indices on the same GPU, with $A$ the firm's cost exposure and 
 \end{equation}
 The headline pairs (``anchor pairs'') set $B$ to the Silicon Data index for that GPU, the index the CME contract would settle on, and $A$ to each other provider. For each pair I report the correlation of weekly changes, annualised tracking error $\mathrm{sd}(\Delta\ln P^A - \Delta\ln P^B)\sqrt{52}$, the hedge ratio $h$ with its Newey--West $t$-statistic, $R^2$, out-of-sample effectiveness, and the average gap in price level. A lead/lag version adds $\Delta\ln P^B_{t-1}$ and $\Delta\ln P^B_{t+1}$ to test whether the gap is only timing. Stability is checked with rolling 26-week correlations and rolling 26-week hedge regressions (at least 20 weeks with data per window). The remaining seven non-anchor pairs (for example SemiAnalysis against Ornn) are in the results workbook.
 
-\section{Results: equities do not hedge GPU prices (H1)}
+\section{Results: equities do not hedge GPU prices (H1)}\label{sec:h1}
 
 Stocks explain almost none of the weekly variation in GPU rental prices (Figure~\ref{fig:r2grid}). Across 132 regressions, the median same-week $R^2$ is 0.8\% and the maximum is 8.9\% (Silicon Data B200 on the S\&P 500). Adding last week's return raises the maximum only to 10.4\%. Restricted to the four proposal stocks, the maximum is 6.2\% and the median 1.0\%. A hedge that removes 50\% or more of the risk would show up as dark cells in Figure~\ref{fig:r2grid}; there are none.
 
@@ -154,7 +191,7 @@ ORNNH100 & SMH & 126 & $-0.110$ & $-0.67$ & 0.6\% & 1.1\% & $-0.4\%$ \\
 
 \textbf{H1 holds.} Equities are not a substitute for a compute futures contract.
 
-\section{Results: benchmarks diverge (H2)}
+\section{Results: benchmarks diverge (H2)}\label{sec:h2}
 
 The providers first disagree on the \emph{level} of the price (Figure~\ref{fig:levels}). The SemiAnalysis H100 index averages 36\% above Silicon Data's, which is consistent with SemiAnalysis including hyperscaler prices that Silicon Data excludes, and the Ornn A100 index averages 36\% below Silicon Data's. A difference in level does not by itself make a hedge fail, since a hedge works on changes, but it shows the indices measure different things.
 
@@ -220,7 +257,7 @@ B200 benchmarks agree more. The Ornn B200 index has a hedge ratio of 1.27 ($t=5.
 \textbf{H2 holds.} The benchmarks diverge, so the choice of settlement index matters, especially for H100.
 
 \section{Discussion and conclusion}
-Taken together, the two results answer the proposal's question. H1 holds: a firm exposed to GPU rental prices cannot hedge that risk with AI equities, which explain at most a few percent of weekly price changes and fail out of sample. A compute futures contract would therefore fill a real gap. H2 also holds: the indices that compete to settle those contracts co-move weakly, with H100 correlations of about 0.1--0.2 and hedge ratios that drift and change sign. A contract is only as good a hedge as its settlement index is representative of the hedger's own costs. For H100, a firm priced on a different benchmark than the contract's would remove almost none of its risk; for B200 the agreement is better but still partial.
+Taken together, the two results answer the proposal's question. H1 holds: a firm exposed to GPU rental prices cannot hedge that risk with AI equities, which explain at most a few percent of weekly price changes and fail out of sample. A compute futures contract would therefore fill a real gap. In the terms of the contract-success literature \citep{black1986,brorsen2001}, the underlying is volatile and the existing cross hedge is very poor, which are the conditions under which new futures contracts tend to attract hedging demand. H2 also holds: the indices that compete to settle those contracts co-move weakly, with H100 correlations of about 0.1--0.2 and hedge ratios that drift and change sign. A contract is only as good a hedge as its settlement index is representative of the hedger's own costs. For H100, a firm priced on a different benchmark than the contract's would remove almost none of its risk; for B200 the agreement is better but still partial. Because CME and ICE plan to settle on different indices (Silicon Data and Ornn), and those two H100 indices have a weekly correlation of only 0.17, the two contracts would also be poor substitutes for each other. The situation resembles house-price futures, where a city index proved too loose a hedge for individual homeowners \citep{shiller1993}.
 
 The practical implication is that the benchmark decision is central to whether compute futures succeed as hedging instruments. Hedgers will want to know which index their own costs track before using a contract, and exchanges and index providers have reason to publish how and why their indices differ. A tool that compares and reconciles the benchmarks against a hedger's own prices would address exactly the basis risk measured here.
 
@@ -234,6 +271,27 @@ The practical implication is that the benchmark decision is central to whether c
 \item \textbf{Period.} The market is young and changing quickly. The estimates describe the period through November 2026 and should not be read as structural parameters.
 \item \textbf{Coverage.} The Helix perpetual and GetDeploying series from the proposal were not included; they would add a traded price and a free public index to the comparison.
 \end{itemize}
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\small
+\bibitem[Anderson and Danthine(1981)]{anderson1981} Anderson, R.~W. and Danthine, J.-P. (1981). Cross hedging. \emph{Journal of Political Economy}, 89(6), 1182--1196.
+\bibitem[Black(1986)]{black1986} Black, D.~G. (1986). \emph{Success and Failure of Futures Contracts: Theory and Empirical Evidence}. Monograph Series in Finance and Economics, 1986-1. New York University, Salomon Brothers Center.
+\bibitem[Brorsen and Fofana(2001)]{brorsen2001} Brorsen, B.~W. and Fofana, N.~F. (2001). Success and failure of agricultural futures contracts. \emph{Journal of Agribusiness}, 19(2), 129--145.
+\bibitem[CME Group(2026)]{cme2026} CME Group (2026). CME Group and Silicon Data to launch compute futures on October 5 to unlock new way to hedge AI risks. Press release, 11 August 2026.
+\bibitem[Dimson(1979)]{dimson1979} Dimson, E. (1979). Risk measurement when shares are subject to infrequent trading. \emph{Journal of Financial Economics}, 7(2), 197--226.
+\bibitem[Ederington(1979)]{ederington1979} Ederington, L.~H. (1979). The hedging performance of the new futures markets. \emph{Journal of Finance}, 34(1), 157--170.
+\bibitem[Geltner(1991)]{geltner1991} Geltner, D. (1991). Smoothing in appraisal-based returns. \emph{Journal of Real Estate Finance and Economics}, 4(3), 327--345.
+\bibitem[Helix(2025)]{helix2025} Helix (2025). Introducing the first ever Nvidia H100 perpetual futures market. Helix blog, August 2025.
+\bibitem[ICE Futures U.S.(2026)]{ice2026} ICE Futures U.S. (2026). Exchange notice: Ornn Compute Price Index (OCPI) H100 and B200 futures, 29 September 2026.
+\bibitem[IOSCO(2013)]{iosco2013} IOSCO (2013). \emph{Principles for Financial Benchmarks: Final Report}. International Organization of Securities Commissions, July 2013.
+\bibitem[Johnson(1960)]{johnson1960} Johnson, L.~L. (1960). The theory of hedging and speculation in commodity futures. \emph{Review of Economic Studies}, 27(3), 139--151.
+\bibitem[Newey and West(1987)]{newey1987} Newey, W.~K. and West, K.~D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. \emph{Econometrica}, 55(3), 703--708.
+\bibitem[Shiller(1993)]{shiller1993} Shiller, R.~J. (1993). \emph{Macro Markets: Creating Institutions for Managing Society's Largest Economic Risks}. Oxford University Press.
+\bibitem[Silber(1981)]{silber1981} Silber, W.~L. (1981). Innovation, competition, and new contract design in futures markets. \emph{Journal of Futures Markets}, 1(2), 123--155.
+\bibitem[Stein(1961)]{stein1961} Stein, J.~L. (1961). The simultaneous determination of spot and futures prices. \emph{American Economic Review}, 51(5), 1012--1025.
+\bibitem[Working(1953)]{working1953} Working, H. (1953). Futures trading and hedging. \emph{American Economic Review}, 43(3), 314--343.
+\end{thebibliography}
 
 \appendix
 \section{Reproducibility}

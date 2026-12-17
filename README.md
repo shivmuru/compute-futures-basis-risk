@@ -84,6 +84,8 @@ For each GPU model, every other index (the firm's costs) is hedged with the Sili
 
 For H100 and A100, a Silicon Data contract would remove only 1–3% of the weekly risk for a firm priced on another provider's index. B200 agrees more, but even the best pair (Ornn) removes only about a fifth. The relationship also isn't stable: rolling 26-week correlations run from about −0.53 to +0.71 across pairs. The providers disagree on level too, with `SAH100SC` averaging about 36% above `SDH100RT`. Correlations rise at 4-week horizons for some pairs, so part of the gap is short-term noise, but H100 stays low at every horizon.
 
+Both the CME and ICE contracts settle on the monthly average of the daily index, so the `Monthly settlement` sheet repeats the anchor-pair test on calendar-month averages. Correlations rise for some pairs (SemiAnalysis H100 0.41, Ornn A100 0.57, Ornn and Compute Desk B200 0.59 and 0.65) but stay at 0.17 between the two H100 settlement indices, Ornn and Silicon Data. These rest on only 13–26 months.
+
 Conclusion is that H2 holds: the benchmarks diverge, so the choice of settlement index matters.
 
 ## Caveats

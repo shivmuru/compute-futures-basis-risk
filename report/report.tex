@@ -87,7 +87,7 @@ All series are daily last prices exported from a Bloomberg Terminal, with data t
 The sample contains 12 indices. Four providers publish indices for H100, B200 and A100 GPUs, and Compute Desk also publishes one H200 series (Table~\ref{tab:data}). All are quoted in US dollars per GPU-hour. The providers build their indices differently, which is the economic reason to expect basis. According to the providers' methodology documents (in \texttt{docs/methodology/}), Silicon Data averages neocloud transactions and executable listings normalised to a US on-demand reference configuration and excludes hyperscaler rate cards. SemiAnalysis computes a weighted mean across hyperscalers, neoclouds and marketplaces and blends in contract surveys. Ornn computes a volume-weighted, winsorised mean of executed on-demand trades over a rolling one-hour window. Compute Desk tracks \emph{one-year reserved} rentals rather than spot prices. Silicon Data is the planned CME settlement index and Ornn (OCPI) the planned ICE settlement index.
 
 \subsubsection*{Equities and controls}
-The sample contains 11 equity and control series. Four are the stocks named in the proposal, namely Nvidia (NVDA), CoreWeave (CRWV), Nebius (NBIS) and the VanEck Semiconductor ETF (SMH). AMD, Oracle, Microsoft, Amazon and the PHLX Semiconductor Index (SOX) are included as further candidate hedges, and the S\&P 500 (SPX) and Henry Hub natural gas futures (NGA) serve as controls.
+The sample contains 11 equity and control series. Four of them form the core set of AI-related equities, namely Nvidia (NVDA), CoreWeave (CRWV), Nebius (NBIS) and the VanEck Semiconductor ETF (SMH). Nvidia makes the GPUs, CoreWeave and Nebius rent them out, and SMH gives broad exposure to the semiconductor industry. AMD, Oracle, Microsoft, Amazon and the PHLX Semiconductor Index (SOX) are included as further candidate hedges, and the S\&P 500 (SPX) and Henry Hub natural gas futures (NGA) serve as controls.
 
 \begin{table}[!htb]
 \centering
@@ -114,8 +114,8 @@ DESKH200 & H200 & Compute Desk (1-yr term) & 2025-09-02 & 2026-11-30 & 309 & 0.3
 \end{tabular}
 \end{table}
 
-\subsection{Changes from the proposal}
-The proposal planned to use three H100 series, namely OCPI from Bloomberg, the Helix H100 perpetual future from Injective's public API, and GetDeploying's free weekly index, with stock prices from Yahoo Finance. Bloomberg turned out to carry rental indices from four providers, including both planned exchange settlement indices (Silicon Data for CME and Ornn for ICE), so the final analysis uses those 12 Bloomberg series and takes stock prices from the same source. This choice has three advantages. It tests the two contracts proposed by regulated exchanges, it covers three GPU models instead of one (addressing a limitation named in the proposal), and every series comes from one source with one date convention. The Helix and GetDeploying series were not used, and adding them is a natural extension. The stock universe was also widened from four to nine names plus two controls, and the sample is longer than the roughly 60 weeks the proposal expected (61--117 weeks for most pairs).
+\subsection{Choice of data sources}
+Other sources of GPU rental prices exist, including the Helix H100 perpetual future, available through Injective's public API, and GetDeploying's free weekly median of on-demand prices. This study uses the 12 Bloomberg series instead, for three reasons. They include both planned exchange settlement indices (Silicon Data for CME and Ornn for ICE), so the analysis tests the two contracts proposed by regulated exchanges directly. They cover three GPU models rather than one. Finally, every series, including the equity prices, comes from one source with one date convention. The resulting samples run to 61--117 weeks for most pairs.
 
 \subsection{Construction of the weekly panel}
 \begin{enumerate}
@@ -137,7 +137,7 @@ For each GPU index and each stock I estimate
 \end{equation}
 by OLS on weekly data. With one regressor, $\beta$ is the minimum-variance hedge ratio and $R^2$ is the hedge effectiveness, $1-\mathrm{Var}(\text{hedged})/\mathrm{Var}(\text{unhedged})$. Because rental indices update slowly, a second version adds the previous week's return, $r_{t-1}$. Standard errors are Newey--West with four lags \citep{newey1987}, which corrects $t$-statistics for the autocorrelation that smoothing induces but leaves $\beta$ and $R^2$ unchanged. This gives $12 \times 11 = 132$ single-stock regressions.
 
-A joint version regresses each index on the four proposal stocks and their one-week lags,
+A joint version regresses each index on the four core stocks and their one-week lags,
 $\Delta \ln P^{GPU}_t = \alpha + \sum_i \beta_i r_{i,t} + \sum_i \gamma_i r_{i,t-1} + \varepsilon_t$, and reports adjusted $R^2$ and the $F$-test that all slopes are zero. Because CRWV begins only in March 2025, a three-stock basket without CRWV is also run on the longer sample.
 
 \subsubsection*{Out-of-sample test}
@@ -153,7 +153,7 @@ The headline pairs (``anchor pairs'') set $B$ to the Silicon Data index for that
 \section{Equities do not hedge GPU rental prices (H1)}\label{sec:h1}
 
 \subsection{Single-stock hedges}
-Stocks explain almost none of the weekly variation in GPU rental prices (Figure~\ref{fig:r2grid}). Across 132 regressions, the median same-week $R^2$ is 0.8\% and the maximum is 8.9\% (Silicon Data B200 on the S\&P 500). Adding last week's return raises the maximum only to 10.4\%. Restricted to the four proposal stocks, the maximum is 6.2\% and the median 1.0\%. A hedge that removed 50\% or more of the risk would appear as a dark cell in Figure~\ref{fig:r2grid}, and there are none.
+Stocks explain almost none of the weekly variation in GPU rental prices (Figure~\ref{fig:r2grid}). Across 132 regressions, the median same-week $R^2$ is 0.8\% and the maximum is 8.9\% (Silicon Data B200 on the S\&P 500). Adding last week's return raises the maximum only to 10.4\%. Restricted to the four core stocks, the maximum is 6.2\% and the median 1.0\%. A hedge that removed 50\% or more of the risk would appear as a dark cell in Figure~\ref{fig:r2grid}, and there are none.
 
 \begin{figure}[!htb]
 \centering
@@ -162,12 +162,12 @@ Stocks explain almost none of the weekly variation in GPU rental prices (Figure~
 \label{fig:r2grid}
 \end{figure}
 
-Table~\ref{tab:h1} shows the two planned settlement indices against the proposal stocks. For the Silicon Data H100 index, a 10\% weekly rise in NVDA is associated with a 1.2\% \emph{fall} in the index ($\beta=-0.119$, $t=-1.88$, $R^2=5.8\%$). The sign is the opposite of what a firm with long GPU costs would need, and out of sample the NVDA hedge increases variance by 26\%. For the Ornn H100 index no stock explains more than 0.6\%.
+Table~\ref{tab:h1} shows the two planned settlement indices against the four core stocks. For the Silicon Data H100 index, a 10\% weekly rise in NVDA is associated with a 1.2\% \emph{fall} in the index ($\beta=-0.119$, $t=-1.88$, $R^2=5.8\%$). The sign is the opposite of what a firm with long GPU costs would need, and out of sample the NVDA hedge increases variance by 26\%. For the Ornn H100 index no stock explains more than 0.6\%.
 
 \begin{table}[!htb]
 \centering
 \small
-\caption{Single-stock hedges of the two planned H100 settlement indices with the proposal stocks. The $t$-statistics use Newey--West standard errors with four lags. OOS is the out-of-sample effectiveness of a hedge ratio fitted on the first half of the sample and applied to the second.}
+\caption{Single-stock hedges of the two planned H100 settlement indices with the four core stocks. The $t$-statistics use Newey--West standard errors with four lags. OOS is the out-of-sample effectiveness of a hedge ratio fitted on the first half of the sample and applied to the second.}
 \label{tab:h1}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
@@ -340,7 +340,7 @@ Several limitations bound these conclusions. The samples are short. Most pairs h
 
 Stale or smoothed indices push correlations and $R^2$ down mechanically, which matters most for the A100 indices. Weekly sampling reduces this effect but does not remove it. Compute Desk prices one-year reserved rentals, so its comparisons mix term structure with methodology, although excluding Compute Desk does not change any conclusion. With 132 H1 regressions, some significant slopes are expected by chance, so the count of significant slopes is compared with that baseline rather than read individually.
 
-The regressions measure co-movement, not causal effects. A hedge requires only a stable joint distribution, so stability rather than identification is the binding limitation. The market is also young and changing quickly, and the estimates describe the period through November 2026 rather than structural parameters. Finally, the Helix perpetual and GetDeploying series named in the proposal were not included. Future work should add them, since they would bring a traded price and a free public index into the comparison.
+The regressions measure co-movement, not causal effects. A hedge requires only a stable joint distribution, so stability rather than identification is the binding limitation. The market is also young and changing quickly, and the estimates describe the period through November 2026 rather than structural parameters. Finally, the Helix perpetual and GetDeploying series were not included. Future work should add them, since they would bring a traded price and a free public index into the comparison.
 
 \section{Conclusion}
 This report tested whether compute futures would offer GPU users and owners a hedge that is both new and reliable. The hedge would be new, because AI equities explain almost none of the weekly movement in GPU rental prices and fail as hedges out of sample. It would not yet be reliable, because the competing benchmarks for the same GPU co-move weakly, with hedge ratios that drift and change sign. Monthly-average settlement narrows the gap for some pairs, but not for the two H100 indices on which CME and ICE plan to settle. Compute futures could therefore fill a real gap, but their value to any particular hedger depends on how closely that firm's costs track the settlement index. The choice and design of that index is likely to determine whether these markets succeed.

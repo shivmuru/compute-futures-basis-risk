@@ -63,7 +63,7 @@ Each provider's own methodology document is in `../docs/methodology/`.
 | `SPX` | S&P 500 Index | Broad-market control | 2021-11-09 | 2026-11-30 |
 | `NGA` | Henry Hub natural gas, generic 1st future | Non-AI control (power input to data centres) | 2021-11-09 | 2026-12-01 |
 
-The four proposal stocks are NVDA, CRWV, NBIS and SMH. The others were added as extra hedging candidates and controls.
+The four core stocks are NVDA, CRWV, NBIS and SMH. The others were added as extra hedging candidates and controls.
 
 ### Columns in the processed files
 

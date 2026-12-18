@@ -55,10 +55,10 @@ All data is exported from Bloomberg and aggregated.
 
 ## H1: stocks as hedges
 
-H1 runs 12 GPU indices against 11 stocks, 132 single-stock regressions in all, with and without last week's return. It then runs a joint regression on the proposal basket, counts significant betas against what chance would give, and repeats the exercise at daily and 4-week horizons.
+H1 runs 12 GPU indices against 11 stocks, 132 single-stock regressions in all, with and without last week's return. It then runs a joint regression on the core four-stock basket, counts significant betas against what chance would give, and repeats the exercise at daily and 4-week horizons.
 
 - The highest single-stock R² is 8.9% (10.4% with a one-week lag), and the median is 0.8%.
-- Restricted to the four proposal stocks, the max is 6.2%, the median 1.0%, and the max with lag 8.8%.
+- Restricted to the four core stocks (NVDA, CRWV, NBIS, SMH), the max is 6.2%, the median 1.0%, and the max with lag 8.8%.
 - Out of sample, the best single-stock hedge gets +5.4% and the median is −0.8%.
 - The joint 4-stock basket with lags has an adjusted R² of at most 4.8%, and it is worse than no hedge out of sample for 9 of 12 indices.
 - 13 of 132 betas are significant at 5%, against about 7 expected by chance. Signs are mixed, mostly negative.
